@@ -1,0 +1,43 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Pytest
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# Python distribution
+build/
+dist/
+*.egg-info/
+
+# Local environment files
+.env
+
+# Large generated media
+*.mp4
+*.avi
+*.mov
+
+# Matplotlib temporary files
+*.bak
