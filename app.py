@@ -236,9 +236,24 @@ def run_calculation(number_of_spins, J, h):
 # RUN SIMULATION
 # ============================================================
 
-if run_simulation or "simulation_has_run" not in st.session_state:
+# Recalculate whenever ANY model parameter changes.
+# This prevents old results (for example N=4) from being plotted
+# against the new number of sites (for example N=7).
+current_parameters = (
+    int(number_of_spins),
+    float(J),
+    float(h)
+)
 
-    st.session_state.simulation_has_run = True
+previous_parameters = st.session_state.get("simulation_parameters")
+
+parameters_changed = previous_parameters != current_parameters
+
+if (
+    run_simulation
+    or "simulation_has_run" not in st.session_state
+    or parameters_changed
+):
 
     with st.spinner("Solving Hamiltonian..."):
 
@@ -249,6 +264,8 @@ if run_simulation or "simulation_has_run" not in st.session_state:
         )
 
     st.session_state.results = results
+    st.session_state.simulation_has_run = True
+    st.session_state.simulation_parameters = current_parameters
 
 
 # ============================================================
@@ -496,10 +513,21 @@ st.header("Local Magnetization")
 
 mag_col1, mag_col2 = st.columns(2)
 
-sites = np.arange(
-    1,
-    number_of_spins + 1
-)
+# The observable arrays must correspond to the same simulation.
+# Use their actual length for the x-axis and verify the dimensions.
+mx = np.asarray(mx).reshape(-1)
+mz = np.asarray(mz).reshape(-1)
+
+if len(mx) != number_of_spins or len(mz) != number_of_spins:
+    st.error(
+        f"Magnetization data has the wrong size. "
+        f"Expected {number_of_spins} values, but received "
+        f"{len(mx)} X-magnetization values and {len(mz)} "
+        f"Z-magnetization values. Please click 'Run Simulation'."
+    )
+    st.stop()
+
+sites = np.arange(1, number_of_spins + 1)
 
 
 with mag_col1:
@@ -789,25 +817,58 @@ with st.expander("Technical Details"):
 
         ### Magnetization
 
-        Local magnetization is calculated from expectation values:
+        The local magnetization tells us the average spin direction
+        at a particular site.
 
-        $$\\langle X_i\\rangle=
-        \\langle\\psi_0|X_i|\\psi_0\\rangle$$
+        For site i, the X-magnetization is:
 
-        $$\\langle Z_i\\rangle=
-        \\langle\\psi_0|Z_i|\\psi_0\\rangle$$
+        $$\\langle X_i\\rangle = \\langle\\psi_0|X_i|\\psi_0\\rangle$$
+
+        This measures the average spin along the X direction at site i.
+
+        The Z-magnetization is:
+
+        $$\\langle Z_i\\rangle = \\langle\\psi_0|Z_i|\\psi_0\\rangle$$
+
+        This measures the average spin along the Z direction at site i.
 
         ### Correlation function
 
-        $$C(r)=\\langle Z_iZ_{i+r}\\rangle$$
+        The correlation function measures how strongly two spins are
+        related when they are separated by a distance r.
 
-        averaged over all valid sites.
+        $$C(r) = \\langle Z_i Z_{i+r}\\rangle$$
+
+        Here, i is the first spin and i+r is the second spin. The
+        result is averaged over all pairs of spins having the same
+        separation r.
+
+        A positive value means the spins tend to point in the same
+        Z direction, while a negative value means they tend to point
+        in opposite Z directions.
 
         ### Structure factor
 
-        $$S(q)=\\frac{1}{N}
-        \\sum_{i,j}e^{iq(i-j)}
-        \\langle Z_iZ_j\\rangle$$
+        The structure factor describes the same spin correlations in
+        momentum (wave-vector) space instead of real space.
+
+        $$S(q) = \\frac{1}{N} \\sum_{i,j} e^{iq(i-j)}
+        \\langle Z_i Z_j\\rangle$$
+
+        Here, q is the wave vector. The factor e^{iq(i-j)} converts
+        the real-space correlations into information about spatial
+        spin patterns. A peak in S(q) indicates a strongly present
+        spatial spin pattern at that wave vector.
+
+        ### Simple picture
+
+        Magnetization: how an individual spin points.
+
+        Correlation function: how two spins are related as their
+        separation changes.
+
+        Structure factor: which spatial spin pattern is strongest.
+
         """
     )
 
