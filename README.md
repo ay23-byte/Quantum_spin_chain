@@ -151,6 +151,26 @@ Exact diagonalization scales exponentially because the Hilbert-space dimension i
 - Entanglement and correlation quantities depend on system size and boundary conditions.
 - The thermodynamic limit is inferred from finite-size trends.
 
+## Selected figures
+
+| Finite-size analysis | Entanglement scaling |
+| --- | --- |
+| ![Finite-size scaling](results/finite_size_scaling.png) | ![Entanglement scaling](results/entanglement_scaling.png) |
+| ![Energy gap](results/energy_gap.png) | ![Structure factor](results/structure_factor.png) |
+
+## Run locally
+
+From the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+python main.py
+python -m streamlit run app.py
+```
+
+The [analysis scripts](analysis/) and [notebooks](notebooks/) provide further experiments. The saved plots are in [results/](results/). The exact-diagonalization workload grows rapidly with chain length.
+
 ## Project structure
 
 ```text
